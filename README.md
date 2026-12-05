@@ -96,7 +96,7 @@ Depois:
 
 O n8n pede os dados num formato fixo (`DATA|DESCRICAO|CATEGORIA|TIPO|VALOR`), o que deixa a resposta fácil de processar.
 
-<img src="docs/whatsapp-picpay.png" width="320" alt="Conversa com o PicPay AI no WhatsApp">
+![Fluxo: conversa com o PicPay, n8n e Google Sheets (dados fictícios)](docs/fluxo.png)
 
 ## 📊 A planilha
 
