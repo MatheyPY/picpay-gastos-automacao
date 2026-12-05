@@ -131,9 +131,9 @@ Dados fictícios — veja [`exemplos/gastos-exemplo.csv`](exemplos/gastos-exempl
 ## ⚠️ Limitações
 
 - **Depende de uma IA respondendo no formato certo.** Até agora o assistente do PicPay sempre respondeu no padrão pedido, mas como é uma IA, isso pode mudar. Por garantia, o código valida cada linha (data, tipo, valor) e descarta o que não bate, inclusive as linhas de exemplo do próprio pedido.
-- **Evita duplicados pelo `id`.** O pedido cobre os últimos 3 dias, então a mesma transação chega mais de uma vez. O Google Sheets usa `appendOrUpdate` com um `id` montado a partir dos dados da transação, e aí ela não se repete.
+- **Janela de 3 dias = tolerância a falhas.** Cada transação é pedida em 3 dias seguidos. Se um dia falhar (resposta fora do padrão, PC desligado, WhatsApp fora do ar), os dados entram normalmente no dia seguinte — só se perde algo com 3 falhas seguidas. Como a mesma transação chega mais de uma vez, o Google Sheets usa `appendOrUpdate` com um `id` montado a partir dos dados dela, e aí ela não se repete.
 - **Usa uma API não oficial do WhatsApp.** A Evolution API não é a API oficial da Meta, então existe risco de bloqueio do número. Uso num número pessoal e com poucas mensagens por dia.
-- **Precisa da máquina ligada.** n8n e Evolution rodam localmente: se o PC estiver desligado às 18h, o disparo daquele dia não acontece.
+- **Precisa da máquina ligada.** n8n e Evolution rodam localmente: se o PC estiver desligado às 18h, o disparo daquele dia não acontece (as transações são recuperadas no dia seguinte, pela janela de 3 dias; o saldo dos cofrinhos daquele dia não).
 - **Nomes dos cofrinhos fixos no código.** Pra usar com outros cofrinhos, é preciso ajustar a lista no nó *Extrair saldo dos cofrinhos*.
 
 ## 🗺️ Próximos passos
