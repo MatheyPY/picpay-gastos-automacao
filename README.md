@@ -94,7 +94,29 @@ Depois:
 └── docs/                   # prints e imagens
 ```
 
-## 📊 Exemplo de saída
+## 💬 Conversa com o assistente
+
+O n8n pede os dados num formato fixo (`DATA|DESCRICAO|CATEGORIA|TIPO|VALOR`), o que deixa a resposta fácil de processar.
+
+<img src="docs/whatsapp-picpay.png" width="320" alt="Conversa com o PicPay AI no WhatsApp">
+
+## 📊 A planilha
+
+Os dados caem no Google Sheets, onde fórmulas montam um painel completo (valores borrados):
+
+| Painel | Gráficos |
+|---|---|
+| ![Painel](docs/planilha-painel.png) | ![Gráficos](docs/planilha-graficos.png) |
+
+Abas principais:
+- **Painel** — gastos, entradas e saldo do mês, gastos por categoria, maiores gastos e onde mais compro
+- **Gráficos** — entradas x gastos por mês, gasto acumulado, gastos por dia da semana, evolução dos cofrinhos
+- **Rendimento** — quanto cada cofrinho rendeu no mês e desde o início
+- **Resumo mensal** e **Orçamento** — histórico por mês e alerta quando uma categoria passa do limite
+- **Apoio** — regras pra reclassificar transações pela descrição
+- **Transações** e **Cofrinho** — dados brutos gravados pelo n8n
+
+## 📄 Exemplo dos dados brutos
 
 Dados fictícios — veja [`exemplos/gastos-exemplo.csv`](exemplos/gastos-exemplo.csv).
 
