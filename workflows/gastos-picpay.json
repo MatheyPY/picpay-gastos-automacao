@@ -1,0 +1,535 @@
+{
+  "name": "Gastos PicPay",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "Pedir dados ao PicPay (diário)",
+        "height": 224,
+        "width": 960,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -80,
+        -432
+      ],
+      "typeVersion": 1,
+      "id": "490d1309-5b27-459d-b0b8-f1021243ef36",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "Receber e salvar respostas",
+        "height": 352,
+        "width": 960,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -80,
+        -144
+      ],
+      "typeVersion": 1,
+      "id": "89307b7a-018f-444d-b8f9-2c0637315728",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 18
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -32,
+        -384
+      ],
+      "id": "6d9b6d58-0211-42a8-a294-12b1a750c865",
+      "name": "Todo dia às 18h"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8080/message/sendText/SUA_INSTANCIA",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "SUA_CHAVE_AQUI"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "number",
+              "value": "55XXXXXXXXXXX"
+            },
+            {
+              "name": "text",
+              "value": "Me envie todas as minhas transações dos últimos 3 dias, sem resumir e sem omitir nenhuma.\nUse exatamente este formato, uma transação por linha, sem nenhum texto extra, sem emojis e sem formatação:\n\nINICIO\nDATA|DESCRICAO|CATEGORIA|TIPO|VALOR\n25/11/2026|Mercado Exemplo|Alimentação|SAIDA|45.90\n24/11/2026|Pix recebido Fulano|Transferência|ENTRADA|100.00\nFIM\n\nRegras:\n- DATA no formato dd/mm/aaaa\n- TIPO é ENTRADA ou SAIDA\n- VALOR sem R$, sem separador de milhar, com ponto como separador decimal\n- Não use o caractere | dentro da descrição"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        192,
+        -384
+      ],
+      "id": "845eec93-2303-4041-8f92-52070243fa12",
+      "name": "Pedir transações"
+    },
+    {
+      "parameters": {
+        "amount": 1,
+        "unit": "minutes"
+      },
+      "name": "Aguardar 1 min",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        448,
+        -384
+      ],
+      "webhookId": "7b1d2c3e-0000-4000-8000-000000000001",
+      "id": "4e2c9546-7bb2-4901-92c5-2e67621625ec"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8080/message/sendText/SUA_INSTANCIA",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "SUA_CHAVE_AQUI"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "number",
+              "value": "55XXXXXXXXXXX"
+            },
+            {
+              "name": "text",
+              "value": "Me envie o saldo atual dos meus cofrinhos \"Cofrinho Turbinado\" e \"Só guardar dinheiro\" em uma única mensagem curta, exatamente com 2 linhas neste formato, sem nenhum outro texto:\n\nCOFRINHO|dd/mm/aaaa|Nome do cofrinho|1234.56\n\nUse a data de hoje, ponto como separador decimal, sem separador de milhar e sem R$."
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Pedir saldo dos cofrinhos",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        672,
+        -384
+      ],
+      "id": "300f6b00-5310-40c0-a79d-f3ed8f51519c"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "evolution",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        32
+      ],
+      "id": "ac45e8ea-9a77-48c4-abe6-de3d5fe3ed49",
+      "name": "Webhook Evolution API",
+      "webhookId": "9290f8c2-c841-4099-a312-78562f2592cf"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "c237f152-3375-4446-9f36-47caf9f79805",
+              "leftValue": "={{ $json.body.data.key.fromMe }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "228d6668-4994-40a7-91de-b72b119f9151",
+              "leftValue": "={{ $json.body.data.key.remoteJid }}",
+              "rightValue": "55XXXXXXXXXXX@s.whatsapp.net",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        224,
+        32
+      ],
+      "id": "bb582cab-8ed8-4221-851a-61828a5b028c",
+      "name": "Filtrar mensagens do PicPay"
+    },
+    {
+      "parameters": {
+        "jsCode": "const PERMITIDOS = ['cofrinho turbinado', 'so guardar dinheiro'];\nconst NOMES = { 'cofrinho turbinado': 'Cofrinho Turbinado', 'so guardar dinheiro': 'Só guardar dinheiro' };\nconst hoje = $now.setZone('America/Sao_Paulo');\nconst RE = /^COFRINHO\\|(?:(\\d{2})\\/(\\d{2})\\/(\\d{4})\\|)?([^|]+)\\|(\\d+(?:\\.\\d{1,2})?)$/i;\nconst semAcento = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();\n\n// acha todos os textos dentro do item que tenham \"COFRINHO|\"\nfunction textos(obj, achados = []) {\n  if (typeof obj === 'string') { if (/COFRINHO\\|/i.test(obj)) achados.push(obj); }\n  else if (obj && typeof obj === 'object') for (const v of Object.values(obj)) textos(v, achados);\n  return achados;\n}\n\nconst out = [];\nconst vistos = new Set();\nfor (const item of $input.all()) {\n  for (const texto of textos(item.json)) {\n    for (const bruta of texto.split(/\\r?\\n/)) {\n      const linha = bruta.replace(/[*_~‎‏]/g, '').trim();\n      const m = linha.match(RE);\n      if (!m) continue;\n\n      const chave = semAcento(m[4]);\n      if (!PERMITIDOS.includes(chave)) continue;\n      const nome = NOMES[chave];\n\n      const [dd, mm, aaaa] = m[1]\n        ? [m[1], m[2], m[3]]\n        : [hoje.toFormat('dd'), hoje.toFormat('MM'), hoje.toFormat('yyyy')];\n      const iso = `${aaaa}-${mm}-${dd}`;\n      const id = `${iso}|${nome}`;\n      if (vistos.has(id)) continue;\n      vistos.add(id);\n\n      out.push({ json: { id, data: `${dd}/${mm}/${aaaa}`, data_iso: iso, cofrinho: nome, saldo: Number(m[5]) } });\n    }\n  }\n}\nreturn out;"
+      },
+      "name": "Extrair saldo dos cofrinhos",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        -128
+      ],
+      "id": "bba4e781-0699-4027-8c80-966561c4ee34"
+    },
+    {
+      "parameters": {
+        "jsCode": "// acha todos os textos dentro do item que tenham linhas \"dd/mm/aaaa|\"\nfunction textos(obj, achados = []) {\n  if (typeof obj === 'string') { if (/\\d{2}\\/\\d{2}\\/\\d{4}\\s*\\|/.test(obj)) achados.push(obj); }\n  else if (obj && typeof obj === 'object') for (const v of Object.values(obj)) textos(v, achados);\n  return achados;\n}\n\nconst saida = [];\nconst vistos = new Set();\n\nfor (const item of $input.all()) {\n  for (const texto of textos(item.json)) {\n    const contador = {};\n    for (const bruta of texto.split(/\\r?\\n/)) {\n      const partes = bruta.replace(/[*_~\\u200e\\u200f]/g, '').trim().split('|').map(s => s.trim());\n      if (partes.length !== 5) continue;\n\n      const [data, descricao, categoria, tipo, valorTxt] = partes;\n      if (!/^\\d{2}\\/\\d{2}\\/\\d{4}$/.test(data)) continue;\n      if (tipo !== 'ENTRADA' && tipo !== 'SAIDA') continue;\n      if (!/^\\d+(\\.\\d{1,2})?$/.test(valorTxt)) continue;\n      if (descricao === 'Mercado Exemplo' || descricao === 'Pix recebido Fulano') continue;\n\n      const [d, m, a] = data.split('/');\n      const valor = Number(valorTxt);\n      const base = `${data}|${descricao}|${tipo}|${valorTxt}`;\n      contador[base] = (contador[base] || 0) + 1;\n      const id = `${base}#${contador[base]}`;\n      if (vistos.has(id)) continue;\n      vistos.add(id);\n\n      saida.push({ json: {\n        id, data, data_iso: `${a}-${m}-${d}`, descricao, categoria, tipo, valor,\n        valor_assinado: tipo === 'SAIDA' ? -valor : valor,\n        transferencia_interna: /cofrinho/i.test(descricao),\n      }});\n    }\n  }\n}\nreturn saida;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        32
+      ],
+      "id": "0b44373b-65ba-4ffb-a080-027b0c1424bf",
+      "name": "Formatar transações"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "ID_DA_SUA_PLANILHA",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Cofrinho",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "data",
+              "displayName": "data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "data_iso",
+              "displayName": "data_iso",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "cofrinho",
+              "displayName": "cofrinho",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "saldo",
+              "displayName": "saldo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "name": "Salvar saldo no Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        672,
+        -128
+      ],
+      "id": "ae2c6fd1-4ffb-4381-a4a1-85bb34dce88c",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "ID_DA_SUA_PLANILHA",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Transacoes",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "data",
+              "displayName": "data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "data_iso",
+              "displayName": "data_iso",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "descricao",
+              "displayName": "descricao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "tipo",
+              "displayName": "tipo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "valor",
+              "displayName": "valor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "valor_assinado",
+              "displayName": "valor_assinado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "transferencia_interna",
+              "displayName": "transferencia_interna",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        672,
+        32
+      ],
+      "id": "5e641860-4594-4f55-8b14-d2538fe07ddf",
+      "name": "Salvar transações no Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Todo dia às 18h": {
+      "main": [
+        [
+          {
+            "node": "Pedir transações",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedir transações": {
+      "main": [
+        [
+          {
+            "node": "Aguardar 1 min",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aguardar 1 min": {
+      "main": [
+        [
+          {
+            "node": "Pedir saldo dos cofrinhos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook Evolution API": {
+      "main": [
+        [
+          {
+            "node": "Filtrar mensagens do PicPay",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filtrar mensagens do PicPay": {
+      "main": [
+        [
+          {
+            "node": "Formatar transações",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Extrair saldo dos cofrinhos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extrair saldo dos cofrinhos": {
+      "main": [
+        [
+          {
+            "node": "Salvar saldo no Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Formatar transações": {
+      "main": [
+        [
+          {
+            "node": "Salvar transações no Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "nodeGroups": [],
+  "tags": []
+}

@@ -1,0 +1,11 @@
+data,descricao,categoria,valor,forma_pagamento
+2026-11-02,Mercado Bom Preço,Mercado,187.45,Cartão
+2026-11-03,Posto Central,Transporte,120.00,Pix
+2026-11-05,Padaria Pão Quente,Alimentação,18.90,Cartão
+2026-11-07,Conta de luz,Contas,143.62,Pix
+2026-11-10,Farmácia Saúde,Saúde,42.30,Cartão
+2026-11-12,Streaming,Assinaturas,39.90,Cartão
+2026-11-15,Lanchonete do Zé,Alimentação,32.00,Pix
+2026-11-18,Recarga celular,Contas,30.00,Pix
+2026-11-21,Mercado Bom Preço,Mercado,96.15,Cartão
+2026-11-25,Loja de Roupas,Compras,149.90,Cartão

@@ -1,0 +1,21 @@
+# Segredos
+.env
+*.env
+!.env.example
+
+# Workflows exportados antes de limpar
+workflows/*.raw.json
+workflows/raw/
+
+# Dados reais de gastos
+dados/
+*.xlsx
+!exemplos/*.xlsx
+gastos*.csv
+!exemplos/*.csv
+
+# Sistema / editor
+.DS_Store
+Thumbs.db
+.vscode/
+__pycache__/

@@ -1,0 +1,121 @@
+# 💸 Automação de Gastos PicPay → Planilha
+
+Automação que conversa com o **assistente de IA do PicPay no WhatsApp**, pega meus gastos e organiza tudo numa **planilha**, sem precisar copiar nada na mão.
+
+Feito com **n8n** + **Evolution API**, tudo rodando em **Docker** na minha máquina.
+
+## 🎯 O problema
+
+O PicPay tem um assistente no WhatsApp que responde sobre os gastos, mas não tem um jeito simples de exportar essas informações pra uma planilha e acompanhar mês a mês. Eu acabava anotando na mão ou simplesmente não acompanhava.
+
+## 💡 A solução
+
+![Workflow no n8n](docs/workflow-n8n.png)
+
+O workflow tem duas partes:
+
+**1. Pedir os dados (todo dia às 18h)**
+1. Manda uma mensagem pro assistente do PicPay pedindo as transações
+2. Espera 1 minuto
+3. Pede o saldo dos cofrinhos
+
+**2. Receber e organizar**
+1. A Evolution API manda as mensagens recebidas pro n8n via webhook
+2. Um filtro deixa passar só as mensagens do PicPay
+3. Os gastos são formatados em tabela e o saldo dos cofrinhos é extraído
+4. Tudo é gravado no Google Sheets (sem duplicar linhas)
+
+```mermaid
+flowchart LR
+    subgraph Envio
+        A[⏰ Todo dia 18h] --> B[Pede transações]
+        B --> C[Espera 1 min]
+        C --> D[Pede saldo dos cofrinhos]
+    end
+    D -.-> P[📱 Assistente PicPay<br/>no WhatsApp]
+    B -.-> P
+    subgraph Recebimento
+        P -->|webhook Evolution API| E[Filtra mensagens do PicPay]
+        E --> F[Formata transações]
+        E --> G[Extrai saldo dos cofrinhos]
+        F --> H[📊 Aba de transações]
+        G --> I[📊 Aba de cofrinhos]
+    end
+```
+
+## 🛠️ Tecnologias
+
+| Ferramenta | Pra quê |
+|---|---|
+| [n8n](https://n8n.io) | Orquestra o fluxo |
+| [Evolution API](https://github.com/EvolutionAPI/evolution-api) | Conecta o WhatsApp (open source, auto-hospedada) |
+| Google Sheets | Guarda as transações e o saldo dos cofrinhos |
+| Docker Compose | Sobe tudo com um comando |
+| PostgreSQL + Redis | Banco e cache da Evolution API |
+
+> Escolhi a Evolution API em vez de serviços pagos de WhatsApp porque é open source e roda local, sem custo mensal.
+
+## 🚀 Como rodar
+
+**Pré-requisitos:** Docker e Docker Compose.
+
+```bash
+git clone https://github.com/MatheyPY/picpay-gastos-automacao.git
+cd picpay-gastos-automacao
+
+cp .env.example .env
+# edite o .env com suas chaves
+
+docker compose up -d
+```
+
+Depois:
+
+1. **Evolution API** (`http://localhost:8080`): crie uma instância e leia o QR Code com o WhatsApp
+2. Configure o **webhook** da instância apontando pro n8n (`http://n8n:5678/webhook/...`)
+3. **n8n** (`http://localhost:5678`): importe o workflow de `workflows/gastos-picpay.json`
+4. No workflow, troque os placeholders:
+   - `SUA_INSTANCIA` e `SUA_CHAVE_AQUI` nos nós **Pedir transações** e **Pedir saldo dos cofrinhos**
+   - `55XXXXXXXXXXX` pelo número do assistente PicPay (nos dois nós HTTP e no filtro)
+   - `ID_DA_SUA_PLANILHA` nos dois nós do Google Sheets
+5. Crie uma planilha com as abas `Transacoes` e `Cofrinho`, conecte sua conta Google no n8n e ative o workflow
+
+## 📁 Estrutura
+
+```
+.
+├── docker-compose.yml      # n8n + Evolution API + Postgres + Redis
+├── .env.example            # modelo das variáveis (sem segredos)
+├── workflows/              # workflow do n8n (já limpo)
+├── scripts/
+│   └── limpar_workflow.py  # remove chaves, telefones e dados antes de commitar
+├── exemplos/
+│   └── gastos-exemplo.csv  # planilha de exemplo com dados fictícios
+└── docs/                   # prints e imagens
+```
+
+## 📊 Exemplo de saída
+
+Dados fictícios — veja [`exemplos/gastos-exemplo.csv`](exemplos/gastos-exemplo.csv).
+
+| data | descricao | categoria | valor |
+|---|---|---|---|
+| 2026-11-02 | Mercado Bom Preço | Mercado | 187,45 |
+| 2026-11-03 | Posto Central | Transporte | 120,00 |
+| 2026-11-07 | Conta de luz | Contas | 143,62 |
+
+## 🔒 Segurança
+
+- Nenhuma chave, telefone ou gasto real vai pro repositório (`.env` e dados ficam no `.gitignore`)
+- O script `scripts/limpar_workflow.py` limpa o JSON exportado do n8n antes do commit
+
+## 🗺️ Próximos passos
+
+- [ ] Gráficos por categoria
+- [ ] Resumo mensal automático enviado no WhatsApp
+- [ ] Rodar 24/7 num servidor caseiro
+
+## 👤 Autor
+
+**Matheus** — Itapoá, SC
+[LinkedIn](https://www.linkedin.com/in/SEU_PERFIL) · [GitHub](https://github.com/MatheyPY)
