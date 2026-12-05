@@ -87,8 +87,6 @@ Depois:
 ├── docker-compose.yml      # n8n + Evolution API + Postgres + Redis
 ├── .env.example            # modelo das variáveis (sem segredos)
 ├── workflows/              # workflow do n8n (já limpo)
-├── scripts/
-│   └── limpar_workflow.py  # remove chaves, telefones e dados antes de commitar
 ├── exemplos/
 │   └── gastos-exemplo.csv  # planilha de exemplo com dados fictícios
 └── docs/                   # prints e imagens
@@ -129,7 +127,6 @@ Dados fictícios — veja [`exemplos/gastos-exemplo.csv`](exemplos/gastos-exempl
 ## 🔒 Segurança
 
 - Nenhuma chave, telefone ou gasto real vai pro repositório (`.env` e dados ficam no `.gitignore`)
-- O script `scripts/limpar_workflow.py` limpa o JSON exportado do n8n antes do commit
 
 ## 🗺️ Próximos passos
 
