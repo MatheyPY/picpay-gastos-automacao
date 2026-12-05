@@ -3,16 +3,14 @@
 *.env
 !.env.example
 
-# Workflows exportados antes de limpar
+# Exports brutos do n8n
 workflows/*.raw.json
 workflows/raw/
 
-# Dados reais de gastos
+# Dados de gastos
 dados/
 *.xlsx
-!exemplos/*.xlsx
 gastos*.csv
-!exemplos/*.csv
 
 # Sistema / editor
 .DS_Store

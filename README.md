@@ -25,23 +25,6 @@ O workflow tem duas partes:
 3. Os gastos são formatados em tabela e o saldo dos cofrinhos é extraído
 4. Tudo é gravado no Google Sheets (sem duplicar linhas)
 
-```mermaid
-flowchart LR
-    subgraph Envio
-        A[⏰ Todo dia 18h] --> B[Pede transações]
-        B --> C[Espera 1 min]
-        C --> D[Pede saldo dos cofrinhos]
-    end
-    D -.-> P[📱 Assistente PicPay<br/>no WhatsApp]
-    B -.-> P
-    subgraph Recebimento
-        P -->|webhook Evolution API| E[Filtra mensagens do PicPay]
-        E --> F[Formata transações]
-        E --> G[Extrai saldo dos cofrinhos]
-        F --> H[📊 Aba de transações]
-        G --> I[📊 Aba de cofrinhos]
-    end
-```
 
 ## 🛠️ Tecnologias
 
@@ -85,11 +68,9 @@ Depois:
 ```
 .
 ├── docker-compose.yml      # n8n + Evolution API + Postgres + Redis
-├── .env.example            # modelo das variáveis (sem segredos)
-├── workflows/              # workflow do n8n (já limpo)
-├── exemplos/
-│   └── gastos-exemplo.csv  # planilha de exemplo com dados fictícios
-└── docs/                   # prints e imagens
+├── .env.example            # modelo das variáveis de ambiente
+├── workflows/              # workflow do n8n
+└── docs/                   # imagens do README
 ```
 
 ## 💬 Conversa com o assistente
@@ -100,7 +81,7 @@ O n8n pede os dados num formato fixo (`DATA|DESCRICAO|CATEGORIA|TIPO|VALOR`), o 
 
 ## 📊 A planilha
 
-Os dados caem no Google Sheets, onde fórmulas montam um painel completo (valores borrados):
+Os dados caem no Google Sheets, onde fórmulas montam um painel completo:
 
 | Painel | Gráficos |
 |---|---|
@@ -114,20 +95,6 @@ Abas principais:
 - **Apoio** — regras pra reclassificar transações pela descrição
 - **Transações** e **Cofrinho** — dados brutos gravados pelo n8n
 
-## 📄 Exemplo dos dados brutos
-
-Dados fictícios — veja [`exemplos/gastos-exemplo.csv`](exemplos/gastos-exemplo.csv).
-
-| data | descricao | categoria | valor |
-|---|---|---|---|
-| 2026-11-02 | Mercado Bom Preço | Mercado | 187,45 |
-| 2026-11-03 | Posto Central | Transporte | 120,00 |
-| 2026-11-07 | Conta de luz | Contas | 143,62 |
-
-## 🔒 Segurança
-
-- Nenhuma chave, telefone ou gasto real vai pro repositório (`.env` e dados ficam no `.gitignore`)
-
 ## ⚠️ Limitações
 
 - **Depende de uma IA respondendo no formato certo.** Até agora o assistente do PicPay sempre respondeu no padrão pedido, mas como é uma IA, isso pode mudar. Por garantia, o código valida cada linha (data, tipo, valor) e descarta o que não bate, inclusive as linhas de exemplo do próprio pedido.
@@ -138,7 +105,6 @@ Dados fictícios — veja [`exemplos/gastos-exemplo.csv`](exemplos/gastos-exempl
 
 ## 🗺️ Próximos passos
 
-- [ ] Gráficos por categoria
 - [ ] Resumo mensal automático enviado no WhatsApp
 - [ ] Rodar 24/7 num servidor caseiro
 
