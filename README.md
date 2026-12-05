@@ -118,4 +118,4 @@ Dados fictícios — veja [`exemplos/gastos-exemplo.csv`](exemplos/gastos-exempl
 ## 👤 Autor
 
 **Matheus** — Itapoá, SC
-[LinkedIn](https://www.linkedin.com/in/SEU_PERFIL) · [GitHub](https://github.com/MatheyPY)
+[LinkedIn](https://www.linkedin.com/in/matheus-marques-610046198/) · [GitHub](https://github.com/MatheyPY)
